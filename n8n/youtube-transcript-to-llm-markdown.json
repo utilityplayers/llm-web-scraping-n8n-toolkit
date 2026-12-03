@@ -1,0 +1,172 @@
+{
+  "name": "YouTube Video / Shorts to Clean LLM Markdown & AI Summary",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## YouTube Video / Shorts \u2192 Clean LLM Markdown\n\n1. Replace `YOUR_RAPIDAPI_KEY` in **Set Input**.\n2. Paste a YouTube watch or Shorts URL.\n3. Import this JSON into n8n and click Test workflow.\n\nDocs: https://rapidapi.com/toolman98-toolman98-default/api/youtube-transcript-metadata-api\n\nNo secrets are stored in this template.",
+        "height": 280,
+        "width": 380,
+        "color": 5
+      },
+      "id": "30ed0aab-7166-594a-a178-197c50599be0",
+      "name": "Docs \u2014 YouTube Transcript API",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        80,
+        80
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "b4349f58-c9be-595c-8ce3-4835de3988b0",
+      "name": "When clicking Test workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        160,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f5ff0646-76b9-547e-87f0-8d79cb0fa033",
+              "name": "videoUrl",
+              "value": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+              "type": "string"
+            },
+            {
+              "id": "77b9bed5-3e47-5df1-84d4-cd5ea68c2093",
+              "name": "rapidApiKey",
+              "value": "YOUR_RAPIDAPI_KEY",
+              "type": "string"
+            },
+            {
+              "id": "731283ba-9581-5927-919e-f45efa752b32",
+              "name": "language",
+              "value": "en",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "86d904fa-4e9c-578b-820a-00fb31f10b1e",
+      "name": "Set Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        420,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://youtube-transcript-metadata-api.p.rapidapi.com/v1/transcript",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "url",
+              "value": "={{ $json.videoUrl }}"
+            },
+            {
+              "name": "lang",
+              "value": "={{ $json.language }}"
+            },
+            {
+              "name": "timestamps",
+              "value": "true"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-RapidAPI-Key",
+              "value": "={{ $json.rapidApiKey }}"
+            },
+            {
+              "name": "X-RapidAPI-Host",
+              "value": "youtube-transcript-metadata-api.p.rapidapi.com"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "e06d3a18-3b04-54d6-b568-f170f012441d",
+      "name": "Fetch YouTube Transcript",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst item = $input.first().json;\nconst src = item.transcript ? item : (item.body || item.data || item);\nconst transcript = src.transcript || src.fullText || '';\nconst segments = Array.isArray(src.segments) ? src.segments : [];\nconst meta = src.metadata || {};\nconst title = meta.title || 'Untitled YouTube video';\nconst channel = meta.channelName || meta.channel || 'Unknown channel';\nconst url = src.canonicalUrl || src.url || '';\nconst lang = src.languageName || src.languageCode || '';\nconst lines = segments.map((seg) => {\n  const start = seg.start ?? seg.startMs ?? seg.offset ?? '';\n  const text = (seg.text || seg.snippet || '').trim();\n  return start === '' ? `- ${text}` : `- [${start}] ${text}`;\n});\nconst markdown = [\n  `# ${title}`,\n  '',\n  `- Channel: ${channel}`,\n  `- URL: ${url}`,\n  `- Language: ${lang}`,\n  `- Words: ${src.wordCount ?? (transcript.split(/\\s+/).filter(Boolean).length)}`,\n  '',\n  '## Transcript',\n  '',\n  transcript,\n  '',\n  '## Timestamped segments',\n  '',\n  lines.join('\\n'),\n  '',\n  '## LLM prompt',\n  '',\n  'Summarize this video for a busy professional. Return: (1) a 5-bullet executive summary, (2) key claims with timestamps, (3) quotable lines, (4) suggested follow-up questions.',\n].join('\\n');\nreturn [{ json: { title, channel, url, language: lang, wordCount: src.wordCount || null, markdown, prompt: markdown } }];\n"
+      },
+      "id": "53ad87a8-9310-5528-8c60-ef15a3ddd969",
+      "name": "Format LLM Markdown",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        980,
+        400
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking Test workflow": {
+      "main": [
+        [
+          {
+            "node": "Set Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Input": {
+      "main": [
+        [
+          {
+            "node": "Fetch YouTube Transcript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch YouTube Transcript": {
+      "main": [
+        [
+          {
+            "node": "Format LLM Markdown",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

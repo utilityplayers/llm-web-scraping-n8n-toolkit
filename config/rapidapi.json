@@ -1,0 +1,38 @@
+{
+  "_comment": "Live RapidAPI Hub owner slug after the English Organization migration. Gateway hosts (*.p.rapidapi.com) use the API slug only and do not include the owner. Change ownerSlug in this one field if the Hub path ever moves again.",
+  "ownerSlug": "toolman98-toolman98-default",
+  "docsBase": "https://rapidapi.com/{ownerSlug}/api/{apiSlug}",
+  "gatewayHost": "{apiSlug}.p.rapidapi.com",
+  "apis": {
+    "youtubeTranscript": {
+      "name": "YouTube Transcript & Metadata API",
+      "slug": "youtube-transcript-metadata-api",
+      "id": "api_8a081acc-b2ee-4244-9a8a-e6d599505102",
+      "originWorker": "https://youtube-transcript-api.toolman98.workers.dev"
+    },
+    "contactVerifier": {
+      "name": "Website Contact Extractor & Email Verifier API",
+      "slug": "website-contact-extractor-email-verifier-api",
+      "id": "api_ad186998-adea-4a68-9baf-73624de9a3c8",
+      "originWorker": "https://contact-verifier-api.toolman98.workers.dev"
+    },
+    "webToMarkdown": {
+      "name": "Web to Markdown & LLM Content Extractor API",
+      "slug": "web-to-markdown-llm-content-extractor-api",
+      "id": "api_d65d7ff0-05a4-4ef5-a101-c6316e2acfd0",
+      "originWorker": "https://web-to-markdown-api.toolman98.workers.dev"
+    },
+    "domainIntel": {
+      "name": "Domain WHOIS RDAP, DNS & Tech Stack API",
+      "slug": "domain-whois-rdap-dns-tech-stack-api",
+      "id": "api_ae990efc-7abe-4a67-98b5-11eeb42a306c",
+      "originWorker": "https://domain-intel-api.toolman98.workers.dev"
+    },
+    "seoAudit": {
+      "name": "Website SEO, Meta, Sitemap & Audit API",
+      "slug": "website-seo-meta-sitemap-audit-api",
+      "id": "api_ccb0e29a-b322-459d-baf1-c71a4d7b2e21",
+      "originWorker": "https://seo-audit-api.toolman98.workers.dev"
+    }
+  }
+}

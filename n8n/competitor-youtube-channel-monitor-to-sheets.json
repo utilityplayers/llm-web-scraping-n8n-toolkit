@@ -1,0 +1,333 @@
+{
+  "name": "Competitor YouTube Channel Monitor -> Transcript Extraction -> Google Sheets / Notion",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Competitor YouTube Channel Monitor \u2192 Transcripts \u2192 Sheets / Notion\n\nUses the public YouTube Atom RSS feed (no Google API key): `https://www.youtube.com/feeds/videos.xml?channel_id=CHANNEL_ID`.\n\n1. Replace `YOUR_RAPIDAPI_KEY` and set a competitor `channelId`.\n2. Connect your own Google Sheets or Notion credentials on the last nodes (left empty on purpose).\n3. Activate the workflow to run daily.\n\nDocs: https://rapidapi.com/toolman98-toolman98-default/api/youtube-transcript-metadata-api\n\nZero secrets ship with this template.",
+        "height": 340,
+        "width": 440,
+        "color": 5
+      },
+      "id": "85ec5368-7370-51cd-bfd2-f8c47b687677",
+      "name": "Docs \u2014 Competitor channel monitor",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        60,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        }
+      },
+      "id": "dacab906-9dcb-5112-9977-2b0a42f86590",
+      "name": "Every 24 hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        160,
+        460
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "77a87dd6-f6d0-5f37-8959-5c170ab923d0",
+      "name": "Run once (manual)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        160,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c8babe2a-b750-5312-8fa4-5d51a61eca7a",
+              "name": "channelId",
+              "value": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
+              "type": "string"
+            },
+            {
+              "id": "55a54685-ec07-5bea-9ce8-06dfd9304eb9",
+              "name": "rapidApiKey",
+              "value": "YOUR_RAPIDAPI_KEY",
+              "type": "string"
+            },
+            {
+              "id": "a6b1b94d-0357-5419-86ea-dfc2eed603fb",
+              "name": "maxVideos",
+              "value": 5,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "86d904fa-4e9c-578b-820a-00fb31f10b1e",
+      "name": "Set Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        420,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://www.youtube.com/feeds/videos.xml?channel_id={{ $json.channelId }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          },
+          "timeout": 30000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "n8n-youtube-channel-monitor/1.0"
+            }
+          ]
+        }
+      },
+      "id": "9b773a7c-763d-57e9-bc5e-5921282c7831",
+      "name": "Fetch Channel RSS",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst root = $('Set Input').first().json;\nconst xml = $input.first().json;\n// HTTP Request \"JSON/XML\" may already parse; also accept raw data\nconst raw = typeof xml === 'string' ? xml : (xml.data || xml.body || JSON.stringify(xml));\nconst text = typeof raw === 'string' ? raw : String(raw);\nconst entries = [];\nconst re = /<entry[\\s\\S]*?<\\/entry>/gi;\nconst blocks = text.match(re) || [];\nfor (const block of blocks) {\n  const id = (block.match(/<yt:videoId>([^<]+)<\\/yt:videoId>/) || [])[1]\n    || (block.match(/<id>yt:video:([^<]+)<\\/id>/) || [])[1];\n  const title = (block.match(/<title>([^<]+)<\\/title>/) || [])[1] || '';\n  const published = (block.match(/<published>([^<]+)<\\/published>/) || [])[1] || '';\n  const link = (block.match(/<link[^>]+href=\"([^\"]+)\"/) || [])[1] || (id ? `https://www.youtube.com/watch?v=${id}` : '');\n  if (id) entries.push({ videoId: id, title, published, url: link });\n}\nconst limit = Number(root.maxVideos || 5);\nreturn entries.slice(0, limit).map((row) => ({ json: { ...row, rapidApiKey: root.rapidApiKey, channelId: root.channelId } }));\n"
+      },
+      "id": "2e5a2825-bd58-52b7-a3a7-38aab06ba94e",
+      "name": "Parse Latest Videos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://youtube-transcript-metadata-api.p.rapidapi.com/v1/transcript",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "url",
+              "value": "={{ $json.url }}"
+            },
+            {
+              "name": "lang",
+              "value": "en"
+            },
+            {
+              "name": "timestamps",
+              "value": "false"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-RapidAPI-Key",
+              "value": "={{ $json.rapidApiKey }}"
+            },
+            {
+              "name": "X-RapidAPI-Host",
+              "value": "youtube-transcript-metadata-api.p.rapidapi.com"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "a18f04e9-7243-5b65-a21c-461f98326949",
+      "name": "Fetch Transcript",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1140,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst src = $input.first().json;\nconst body = src.transcript ? src : (src.body || src.data || src);\nreturn [{\n  json: {\n    videoId: src.videoId || body.videoId,\n    title: src.title || (body.metadata && body.metadata.title) || '',\n    published: src.published || '',\n    url: src.url || body.canonicalUrl || '',\n    language: body.languageCode || '',\n    wordCount: body.wordCount || 0,\n    transcript: (body.transcript || '').slice(0, 50000),\n    fetchedAt: new Date().toISOString(),\n  },\n}];\n"
+      },
+      "id": "284b2d2d-2056-5f22-a276-74d2b5a13fc8",
+      "name": "Shape Sheet / Notion Row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1380,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Transcripts"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "d1002d92-118e-52ac-a007-7fa2ec07d7ea",
+      "name": "Append to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1640,
+        440
+      ],
+      "notes": "Connect your Google Sheets account in n8n. No credentials are included in this template."
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "create",
+        "databaseId": "YOUR_NOTION_DATABASE_ID",
+        "simple": true,
+        "propertiesUi": {
+          "propertyValues": []
+        }
+      },
+      "id": "5db82d97-27ff-5771-9b36-2034a840db2b",
+      "name": "Create Notion Page",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        1640,
+        640
+      ],
+      "notes": "Optional. Connect Notion and map title/transcript properties. Left empty on purpose."
+    }
+  ],
+  "connections": {
+    "Every 24 hours": {
+      "main": [
+        [
+          {
+            "node": "Set Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run once (manual)": {
+      "main": [
+        [
+          {
+            "node": "Set Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Input": {
+      "main": [
+        [
+          {
+            "node": "Fetch Channel RSS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Channel RSS": {
+      "main": [
+        [
+          {
+            "node": "Parse Latest Videos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Latest Videos": {
+      "main": [
+        [
+          {
+            "node": "Fetch Transcript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Transcript": {
+      "main": [
+        [
+          {
+            "node": "Shape Sheet / Notion Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape Sheet / Notion Row": {
+      "main": [
+        [
+          {
+            "node": "Append to Google Sheets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Create Notion Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

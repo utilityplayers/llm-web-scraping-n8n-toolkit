@@ -1,0 +1,23 @@
+{
+  "success": true,
+  "url": "https://example.com/",
+  "requestedUrl": "https://example.com",
+  "status": 200,
+  "truncated": false,
+  "wordCount": 25,
+  "estimatedTokens": 40,
+  "readingTimeMinutes": 1,
+  "metadata": {
+    "title": "Example Domain",
+    "description": null,
+    "canonical": null,
+    "language": "en",
+    "favicon": null,
+    "rssFeeds": [],
+    "openGraph": {},
+    "twitterCard": {},
+    "jsonLd": []
+  },
+  "markdown": "This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for production use.",
+  "links": []
+}

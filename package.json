@@ -1,0 +1,11 @@
+{
+  "name": "llm-web-scraping-n8n-toolkit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "n8n workflows and Python/Node starters for YouTube transcripts, web-to-Markdown RAG, and B2B contact + tech-stack enrichment via RapidAPI.",
+  "engines": {
+    "node": ">=18"
+  }
+}

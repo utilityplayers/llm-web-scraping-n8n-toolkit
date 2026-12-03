@@ -1,0 +1,38 @@
+{
+  "success": true,
+  "url": "https://apify.com",
+  "domain": "apify.com",
+  "pageCount": 3,
+  "crawledPages": [],
+  "contactPages": [],
+  "emails": [
+    {
+      "email": "hello@apify.com",
+      "syntaxValid": true,
+      "isFreeProvider": false,
+      "isDisposable": false,
+      "isRoleBased": true,
+      "hasMx": true,
+      "hasSpf": true,
+      "hasDmarc": true,
+      "deliverability": "risky",
+      "confidenceScore": 80,
+      "mxRecords": [],
+      "reasons": []
+    }
+  ],
+  "phones": [],
+  "socials": [],
+  "companyMeta": {
+    "title": "Apify · The full-stack platform for web scraping and automation",
+    "description": "[description abridged in this public sample]",
+    "ogSiteName": "Apify"
+  },
+  "techStackSignals": [
+    "Next.js",
+    "React",
+    "Google Tag Manager",
+    "Cloudflare"
+  ],
+  "errors": []
+}
