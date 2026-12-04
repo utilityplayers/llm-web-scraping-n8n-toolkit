@@ -8,13 +8,21 @@
       "name": "YouTube Transcript & Metadata API",
       "slug": "youtube-transcript-metadata-api",
       "id": "api_8a081acc-b2ee-4244-9a8a-e6d599505102",
-      "originWorker": "https://youtube-transcript-api.toolman98.workers.dev"
+      "originWorker": "https://youtube-transcript-api.toolman98.workers.dev",
+      "apifyStore": "https://apify.com/toolman98/youtube-transcript-metadata-api",
+      "apifyConsole": "https://console.apify.com/actors/NMUNfwYS9iLI5uYiU",
+      "apifyActorId": "NMUNfwYS9iLI5uYiU",
+      "apifyPricing": "$0.0008 per video (week-1 icebreaker)"
     },
     "contactVerifier": {
       "name": "Website Contact Extractor & Email Verifier API",
       "slug": "website-contact-extractor-email-verifier-api",
       "id": "api_ad186998-adea-4a68-9baf-73624de9a3c8",
-      "originWorker": "https://contact-verifier-api.toolman98.workers.dev"
+      "originWorker": "https://contact-verifier-api.toolman98.workers.dev",
+      "apifyStore": "https://apify.com/toolman98/website-contact-email-verifier",
+      "apifyConsole": "https://console.apify.com/actors/LUG8CASNaBpWBmoK3",
+      "apifyActorId": "LUG8CASNaBpWBmoK3",
+      "apifyPricing": "$0.0008 per domain + $0.0004 per email (week-1 icebreaker)"
     },
     "webToMarkdown": {
       "name": "Web to Markdown & LLM Content Extractor API",

@@ -2,30 +2,58 @@
 
 Open-source starters for turning public web pages and YouTube videos into **LLM-ready Markdown**, plus a **B2B lead-enrichment** workflow that returns verified emails, `companyMeta`, and `techStackSignals`.
 
-This repository is the distribution companion to three live RapidAPI products (Cloudflare Workers backends). It ships runnable Python and Node.js scripts, cURL commands, **real (abridged) sample JSON**, and **three importable n8n workflows** — with **zero secrets**.
+This repository is the distribution companion to three live RapidAPI products (Cloudflare Workers backends) and the matching **Apify Store** Actors where they exist. It ships runnable Python and Node.js scripts, cURL commands, **real (abridged) sample JSON**, and **three importable n8n workflows** — with **zero secrets**.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![n8n](https://img.shields.io/badge/n8n-workflow-orange.svg)](n8n/)
 [![RapidAPI](https://img.shields.io/badge/RapidAPI-free%20tier-00B8A9.svg)](#get-your-free-rapidapi-key)
+[![Apify](https://img.shields.io/badge/Apify-Store-76d813.svg)](https://apify.com/toolman98/youtube-transcript-metadata-api)
 
 ## APIs covered
 
-| API | RapidAPI docs | Gateway host | Endpoints used here |
-| --- | --- | --- | --- |
-| YouTube Transcript & Metadata API | [docs](https://rapidapi.com/toolman98-toolman98-default/api/youtube-transcript-metadata-api) | `youtube-transcript-metadata-api.p.rapidapi.com` | `GET /v1/transcript`, `POST /v1/transcript`, `GET /v1/metadata` |
-| Web to Markdown & LLM Content Extractor API | [docs](https://rapidapi.com/toolman98-toolman98-default/api/web-to-markdown-llm-content-extractor-api) | `web-to-markdown-llm-content-extractor-api.p.rapidapi.com` | `GET/POST /v1/extract`, `GET /v1/metadata`, `POST /v1/batch-extract` |
-| Website Contact Extractor & Email Verifier API | [docs](https://rapidapi.com/toolman98-toolman98-default/api/website-contact-extractor-email-verifier-api) | `website-contact-extractor-email-verifier-api.p.rapidapi.com` | `GET/POST /v1/extract-contacts` |
+| API | RapidAPI listing (subscribe) | Apify Store (no-code) | Gateway host | Endpoints used here |
+| --- | --- | --- | --- | --- |
+| YouTube Transcript & Metadata API | [Subscribe](https://rapidapi.com/toolman98-toolman98-default/api/youtube-transcript-metadata-api) · [Pricing](https://rapidapi.com/toolman98-toolman98-default/api/youtube-transcript-metadata-api/pricing) | [Store](https://apify.com/toolman98/youtube-transcript-metadata-api) — **$0.0008 / video** (week-1 icebreaker) | `youtube-transcript-metadata-api.p.rapidapi.com` | `GET /v1/transcript`, `POST /v1/transcript`, `GET /v1/metadata` |
+| Web to Markdown & LLM Content Extractor API | [Subscribe](https://rapidapi.com/toolman98-toolman98-default/api/web-to-markdown-llm-content-extractor-api) · [Pricing](https://rapidapi.com/toolman98-toolman98-default/api/web-to-markdown-llm-content-extractor-api/pricing) | — (RapidAPI / n8n only; no Store Actor) | `web-to-markdown-llm-content-extractor-api.p.rapidapi.com` | `GET/POST /v1/extract`, `GET /v1/metadata`, `POST /v1/batch-extract` |
+| Website Contact Extractor & Email Verifier API | [Subscribe](https://rapidapi.com/toolman98-toolman98-default/api/website-contact-extractor-email-verifier-api) · [Pricing](https://rapidapi.com/toolman98-toolman98-default/api/website-contact-extractor-email-verifier-api/pricing) | [Store](https://apify.com/toolman98/website-contact-email-verifier) — **$0.0008 / domain** + **$0.0004 / email** | `website-contact-extractor-email-verifier-api.p.rapidapi.com` | `GET/POST /v1/extract-contacts` |
 
 Need domain WHOIS/RDAP, DNS, SEO audits, or standalone MX/SPF/DMARC verification? See the sister repo: [domain-seo-osint-api-examples](https://github.com/utilityplayers/domain-seo-osint-api-examples).
 
 ## Get your free RapidAPI key
 
-1. Open one of the docs links above and subscribe to the **Basic (free)** plan.
+1. Open a **Subscribe** link in the table above (or its Pricing page) and subscribe to the **Basic (free)** plan.
 2. Copy your `X-RapidAPI-Key` from the RapidAPI dashboard / Code Snippets panel.
 3. `cp .env.example .env` and paste the key. **Never commit `.env`.**
 
 ```bash
 export RAPIDAPI_KEY=YOUR_RAPIDAPI_KEY
+```
+
+## 10-second curl
+
+After the key is in your shell:
+
+```bash
+curl -sS "https://youtube-transcript-metadata-api.p.rapidapi.com/v1/transcript?url=dQw4w9WgXcQ&lang=en" \
+  -H "X-RapidAPI-Key: $RAPIDAPI_KEY" \
+  -H "X-RapidAPI-Host: youtube-transcript-metadata-api.p.rapidapi.com"
+```
+
+You should get JSON with `transcript`, `segments`, and `metadata` (title, channel, duration). More copy-paste calls — web-to-Markdown, batch extract, and contact enrichment — are in [`curl/examples.sh`](curl/examples.sh).
+
+## No-code on Apify Store
+
+Prefer a form in the browser instead of a key and a terminal? Open the Actor on Apify Store and click **Try for free**:
+
+- [YouTube Transcript & Metadata API](https://apify.com/toolman98/youtube-transcript-metadata-api) — paste watch / Shorts / `youtu.be` URLs or bare video IDs. Week-1 icebreaker pricing is **$0.0008 per successfully extracted video** (plus the platform start fee). Console: [NMUNfwYS9iLI5uYiU](https://console.apify.com/actors/NMUNfwYS9iLI5uYiU).
+- [Website Contact Extractor & Email Verifier](https://apify.com/toolman98/website-contact-email-verifier) — **$0.0008 per domain** + **$0.0004 per email**. Same data model as the contact API below (`companyMeta`, `techStackSignals`, MX/SPF/DMARC scoring). Console: [LUG8CASNaBpWBmoK3](https://console.apify.com/actors/LUG8CASNaBpWBmoK3).
+
+Optional Actor curl (uses an [Apify API token](https://console.apify.com/settings/integrations), never commit it):
+
+```bash
+curl -sS "https://api.apify.com/v2/acts/toolman98~youtube-transcript-metadata-api/run-sync-get-dataset-items?token=$APIFY_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"urls":["https://www.youtube.com/watch?v=dQw4w9WgXcQ"],"preferredLanguages":["en"]}'
 ```
 
 ### Updating RapidAPI Hub links (one-line replace)
